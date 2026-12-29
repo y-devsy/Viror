@@ -26,8 +26,24 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
-          modules: 'qtshadertools'
+          modules: 'qtshadertools qt5compat'
           cache: true
+
+      - name: Verify Qt Modules
+        shell: pwsh
+        run: |
+          $qt = "$env:Qt6_DIR"
+          Write-Host "Qt6_DIR: $qt"
+          if (!(Test-Path $qt)) {
+            Write-Host "Qt6_DIR environment variable not found; checking Qt installation."
+          }
+          $root = "D:\a\Viror\Qt\6.10.0\msvc2022_64\lib\cmake"
+          foreach ($module in @("Qt6ShaderTools", "Qt6Core5Compat")) {
+            if (!(Test-Path "$root\$module")) {
+              throw "Missing Qt module: $module"
+            }
+            Write-Host "Found: $module"
+          }
 
       - name: Install NSIS
         shell: pwsh
@@ -54,11 +70,17 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/stage-build.ps1 -SourceRoot "$env:GITHUB_WORKSPACE/upstream" -Destination "$env:GITHUB_WORKSPACE/dist/payload"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Application staging failed"
+          }
 
       - name: Build installer
         shell: pwsh
         run: |
           makensis /DPRODUCT_VERSION=0.1.0 installer/virorscore.nsi
+          if ($LASTEXITCODE -ne 0) {
+            throw "Installer build failed"
+          }
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
