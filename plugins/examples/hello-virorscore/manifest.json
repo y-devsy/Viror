@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "org.virorscore.example.hello",
+  "name": "Hello VirorScore",
+  "version": "1.0.0",
+  "minVirorScore": "0.1.0",
+  "entry": "hello.qml",
+  "description": "Starter example for a future VirorScore plugin."
+}

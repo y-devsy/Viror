@@ -1,0 +1,6 @@
+VirorScore is intended to be based on MuseScore Studio.
+
+MuseScore Studio is licensed under GNU GPL version 3 only. Any derivative distribution must comply with the applicable GPL terms and retain required upstream copyright and license notices.
+
+Upstream source: https://github.com/musescore/MuseScore
+Upstream license: https://github.com/musescore/MuseScore/blob/main/LICENSE
