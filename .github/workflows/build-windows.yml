@@ -26,19 +26,21 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
-          modules: 'qtshadertools qt5compat'
+          modules: 'qtshadertools qt5compat qtnetworkauth'
           cache: true
 
       - name: Verify Qt Modules
         shell: pwsh
         run: |
-          $qt = "$env:Qt6_DIR"
-          Write-Host "Qt6_DIR: $qt"
-          if (!(Test-Path $qt)) {
-            Write-Host "Qt6_DIR environment variable not found; checking Qt installation."
-          }
           $root = "D:\a\Viror\Qt\6.10.0\msvc2022_64\lib\cmake"
-          foreach ($module in @("Qt6ShaderTools", "Qt6Core5Compat")) {
+
+          $modules = @(
+            "Qt6ShaderTools",
+            "Qt6Core5Compat",
+            "Qt6NetworkAuth"
+          )
+
+          foreach ($module in $modules) {
             if (!(Test-Path "$root\$module")) {
               throw "Missing Qt module: $module"
             }
@@ -53,6 +55,7 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 --recurse-submodules https://github.com/musescore/MuseScore.git upstream
+
           if ($LASTEXITCODE -ne 0) {
             throw "MuseScore checkout failed"
           }
@@ -62,6 +65,7 @@ jobs:
         working-directory: upstream
         run: |
           cmake -P build.cmake
+
           if ($LASTEXITCODE -ne 0) {
             throw "MuseScore build failed"
           }
@@ -70,6 +74,7 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/stage-build.ps1 -SourceRoot "$env:GITHUB_WORKSPACE/upstream" -Destination "$env:GITHUB_WORKSPACE/dist/payload"
+
           if ($LASTEXITCODE -ne 0) {
             throw "Application staging failed"
           }
@@ -78,6 +83,7 @@ jobs:
         shell: pwsh
         run: |
           makensis /DPRODUCT_VERSION=0.1.0 installer/virorscore.nsi
+
           if ($LASTEXITCODE -ne 0) {
             throw "Installer build failed"
           }
